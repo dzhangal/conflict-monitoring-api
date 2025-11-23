@@ -1,0 +1,88 @@
+| Technology         | Decision                   | Pros                                              | Cons / Considerations                                    |
+| ------------------ | -------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| FastAPI            | Async Python web framework | High performance, built-in docs, async support  | Learning curve for async/await                         |
+| SQLAlchemy         | ORM for DB                 | Avoid raw SQL, prevents injection, clean models | Slight overhead vs raw SQL for very large datasets     |
+| SQLite             | Local DB for demo          | Simple, no server needed                        | Not for high concurrency production                    |
+| JWT                | Stateless authentication   | Scalable, no server-side session                | Token revocation is difficult                          |
+| bcrypt (passlib)   | Password hashing           | Secure, salted, industry standard               | CPU overhead for large user base                       |
+| Pandas CSV load    | Initial DB population      | Easy for small datasets                         | Inefficient for large datasets; batch insert preferred |
+| Async + ThreadPool | Compute average scores     | Non-blocking, concurrent                        | Thread pool overhead; control number of threads        |
+
+
+SECURITY & PERFORMANCE HIGHLIGHTS:
+
+Security:
+
+    JWT with expiration
+    Hashed passwords with bcrypt
+    Admin-only enforcement
+    Parameterized ORM queries → prevents SQL injection
+
+Performance:
+
+    Indexed columns
+    Pagination on large queries
+    Async computations for expensive tasks
+
+Transactions:
+
+    All DB writes use transactions, rollback on failure
+
+Scalability:
+
+    Stateless JWT, async endpoints
+
+
+RECOMMENDATIONS FOR PRODUCTION:
+
+    Replace SQLite with PostgreSQL/MySQL for concurrent usage
+    Implement refresh tokens to allow revoking JWTs
+    Cache frequently requested results (e.g., risk scores)
+    Use Alembic for DB migrations
+    Add rate-limiting for public endpoints
+
+
+
+MODULE DESCRIPTION:
+
+main.py
+
+    Contains all the routes/endpoints and API startup logic.
+    Uses FastAPI dependency injection to handle database sessions and user authentication.
+    Why this separation matters: Keeps routing logic separate from business logic and database interactions.
+
+
+models.py
+
+    Defines SQLAlchemy ORM models: User, ConflictData, UserFeedback.
+    Establishes relationships and indexes for efficient queries.
+    Why: Decouples the database schema from the rest of the application. ORM allows you to write Pythonic code instead of raw SQL.
+
+schemas.py
+
+    Contains Pydantic models for:
+    Input validation (UserCreate, FeedbackCreate)
+    Output serialization (ConflictDataOut, FeedbackOut)
+    Why: Ensures that data sent to and from the API is valid and consistent. Supports automatic OpenAPI documentation in FastAPI.
+
+crud.py
+
+    Contains all database operations like creating users, fetching conflict data, adding feedback, or deleting entries.
+    Why: Keeps database logic isolated. This:
+    Makes functions reusable
+    Avoids repeating code
+    Simplifies testing
+
+auth.py
+
+    Handles JWT generation/validation and password hashing.
+    Defines dependency functions get_current_user and get_current_admin.
+    Why: Security-related logic is isolated, making it easier to audit and maintain.
+
+database.py
+
+    Contains:
+        SQLAlchemy engine creation
+        SessionLocal for DB sessions
+        Base class for models
+        Why: Centralizes database configuration, making it easy to swap databases (e.g., SQLite → PostgreSQL) or apply migrations.
