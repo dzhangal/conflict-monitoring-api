@@ -14,7 +14,7 @@ A FastAPI application to track conflict events, risk scores, and user feedback.
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/conflict-monitoring-api.git
+git clone https://github.com/dzhangal/conflict-monitoring-api.git
 cd conflict-monitoring-api
 
 2. Create a virtual environment:
